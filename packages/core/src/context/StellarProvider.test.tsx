@@ -1,4 +1,5 @@
 import { renderHook } from "@testing-library/react"
+import { renderHook } from "@testing-library/react"
 import React from "react"
 import { StellarProvider, useStellarContext } from "./StellarProvider"
 import { useNetwork } from "../hooks/useNetwork"
@@ -330,5 +331,98 @@ describe("StellarProvider — memoized context value", () => {
 
     expect(result.current).not.toBe(initialValue)
     expect(result.current.network).toBe("futurenet")
+  })
+})
+
+// ── Transaction timeout configuration ──────────────────────────────────────
+
+describe("StellarProvider — transactionTimeout", () => {
+  it("does not set transactionTimeout in networkConfig when not provided", () => {
+    const { result } = renderHook(() => useStellarContext(), {
+      wrapper: makeWrapper({ network: "testnet" }),
+    })
+
+    expect(result.current.networkConfig.transactionTimeout).toBeUndefined()
+  })
+
+  it("propagates explicit transactionTimeout to networkConfig", () => {
+    const { result } = renderHook(() => useStellarContext(), {
+      wrapper: makeWrapper({
+        network: "testnet",
+        transactionTimeout: 60,
+      }),
+    })
+
+    expect(result.current.networkConfig.transactionTimeout).toBe(60)
+  })
+
+  it("supports longer timeouts for mobile scenarios (e.g., 300s for app-switching)", () => {
+    const { result } = renderHook(() => useStellarContext(), {
+      wrapper: makeWrapper({
+        network: "testnet",
+        transactionTimeout: 300,
+      }),
+    })
+
+    expect(result.current.networkConfig.transactionTimeout).toBe(300)
+  })
+
+  it("allows transactionTimeout=0 (edge case, immediate expiry)", () => {
+    const { result } = renderHook(() => useStellarContext(), {
+      wrapper: makeWrapper({
+        network: "testnet",
+        transactionTimeout: 0,
+      }),
+    })
+
+    expect(result.current.networkConfig.transactionTimeout).toBe(0)
+  })
+
+  it("applies transactionTimeout override to custom networkConfig", () => {
+    const { result } = renderHook(() => useStellarContext(), {
+      wrapper: makeWrapper({
+        network: "custom",
+        networkConfig: {
+          horizonUrl: "http://localhost:8000",
+          sorobanUrl: "http://localhost:8000/soroban/rpc",
+          networkPassphrase: "Standalone Network ; February 2017",
+        },
+        transactionTimeout: 180,
+      }),
+    })
+
+    expect(result.current.networkConfig.transactionTimeout).toBe(180)
+  })
+
+  it("memoizes context value when transactionTimeout does not change", () => {
+    const { result, rerender } = renderHook(() => useStellarContext(), {
+      wrapper: makeWrapper({
+        network: "testnet",
+        transactionTimeout: 60,
+      }),
+    })
+    const initialValue = result.current
+
+    rerender()
+
+    expect(result.current).toBe(initialValue)
+  })
+
+  it("invalidates memoized context value when transactionTimeout changes", () => {
+    let timeout = 60
+    function TimeoutWrapper({ children }: { children: React.ReactNode }) {
+      return <StellarProvider network="testnet" transactionTimeout={timeout}>{children}</StellarProvider>
+    }
+
+    const { result, rerender } = renderHook(() => useStellarContext(), {
+      wrapper: TimeoutWrapper,
+    })
+    const initialValue = result.current
+
+    timeout = 120
+    rerender()
+
+    expect(result.current).not.toBe(initialValue)
+    expect(result.current.networkConfig.transactionTimeout).toBe(120)
   })
 })

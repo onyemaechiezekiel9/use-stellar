@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react"
 import { useStellarContext } from "../context/StellarProvider"
-import { getHorizonServer, isBrowser } from "../utils"
+import { getHorizonServer, isBrowser, getTransactionTimeout } from "../utils"
 import { getWalletAdapter } from "../wallets"
 import { TransactionBuilder, Operation, StrKey } from "@stellar/stellar-sdk"
 import { createStellarError, isStellarError, toStellarError } from "../errors"
@@ -98,7 +98,7 @@ export function useCreateAccount(): UseCreateAccountReturn {
               startingBalance,
             })
           )
-          .setTimeout(30)
+          .setTimeout(getTransactionTimeout(networkConfig))
           .build()
 
         const adapter = getWalletAdapter(wallet.wallet)

@@ -42,6 +42,8 @@ export const STELLAR_ERROR_CODES = {
   FEE_TOO_LOW: "FEE_TOO_LOW",
   /** Horizon timed out while waiting for the transaction to be included in a ledger (504). The transaction may still succeed. Poll with the transaction hash to determine the outcome. */
   TX_TIMEOUT: "TX_TIMEOUT",
+  /** The transaction's time bounds have expired. This occurs when a user leaves the app during signing on mobile and returns after the configured timeout. Retry the transaction. */
+  TX_TOO_LATE: "TX_TOO_LATE",
   /** The requested ledger range predates what the RPC server still retains. */
   LEDGER_OUT_OF_RETENTION: "LEDGER_OUT_OF_RETENTION",
   /** Horizon rate-limited the request (429). */
@@ -97,6 +99,8 @@ export const DEFAULT_ERROR_MESSAGES: Record<StellarErrorCode, string> = {
     "The fee was too low for the current network conditions. Retry with a higher fee or feeMultiplier.",
   TX_TIMEOUT:
     "Horizon timed out before confirming whether the transaction was included in a ledger. The transaction may still have succeeded. Use the transaction hash to poll for the actual outcome.",
+  TX_TOO_LATE:
+    "The transaction's time bounds have expired before it could be submitted. This commonly occurs when signing is delayed on mobile (e.g., app switching, biometric unlock). Reload your account and retry the transaction.",
   LEDGER_OUT_OF_RETENTION:
     "The requested start ledger is older than this RPC server retains. Use a more recent ledger, or an archival RPC provider.",
   RATE_LIMITED: "Too many requests were sent to Horizon. Please slow down and try again.",

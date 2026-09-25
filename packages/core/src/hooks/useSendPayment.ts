@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react"
 import { TransactionBuilder, Operation, Asset as StellarAsset, Memo } from "@stellar/stellar-sdk"
 import { useStellarContext } from "../context/StellarProvider"
-import { getHorizonServer, isNativeAsset, isIssuedAsset, isBrowser } from "../utils"
+import { getHorizonServer, isNativeAsset, isIssuedAsset, isBrowser, getTransactionTimeout } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import {
@@ -113,7 +113,8 @@ export function useSendPayment(): UseSendPaymentReturn {
           builder.addMemo(buildMemo(options.memo))
         }
 
-        builder.setTimeout(30)
+        const timeout = getTransactionTimeout(networkConfig)
+        builder.setTimeout(timeout)
         const tx = builder.build()
 
         // Compute the transaction hash BEFORE submission so it is available

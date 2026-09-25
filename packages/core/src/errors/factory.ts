@@ -132,7 +132,7 @@ function fromResultCodes(resultCodes: HorizonResultCodes): StellarErrorCode | un
   if (transaction === "tx_insufficient_balance") return "INSUFFICIENT_BALANCE"
   if (transaction === "tx_bad_seq") return "SEQUENCE_MISMATCH"
   if (transaction === "tx_insufficient_fee") return "FEE_TOO_LOW"
-  if (transaction === "tx_too_late") return "TX_TIMEOUT"
+  if (transaction === "tx_too_late") return "TX_TOO_LATE"
   if (transaction === "tx_no_source_account") return "ACCOUNT_NOT_FOUND"
 
   // Anything else that is not a success is a failure we cannot name further.

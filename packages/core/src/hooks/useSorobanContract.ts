@@ -8,9 +8,11 @@ import {
   BASE_FEE,
   Account,
 } from "@stellar/stellar-sdk"
+import { useMemo } from "react"
 import { useStellarContext } from "../context/StellarProvider"
 import { createStellarError, toStellarError } from "../errors"
 import { useQuery, sorobanContractKey } from "../cache"
+import { getTransactionTimeout } from "../utils"
 import type { ContractCallOptions, ContractSpecLike, StellarError } from "../types"
 
 /**
@@ -172,7 +174,7 @@ export function useSorobanContract<T = unknown>({
         networkPassphrase,
       })
         .addOperation(operation)
-        .setTimeout(30)
+        .setTimeout(getTransactionTimeout(networkConfig))
         .build()
 
       const simResult = await server.simulateTransaction(tx)

@@ -66,7 +66,8 @@ function getBuiltInConfig(network: StellarNetwork): NetworkConfig | undefined {
  */
 function resolveNetworkConfig(
   network: StellarNetwork,
-  override: CustomNetworkConfig | undefined
+  override: CustomNetworkConfig | undefined,
+  transactionTimeout?: number
 ): NetworkConfig {
   const builtIn = getBuiltInConfig(network)
 
@@ -81,8 +82,10 @@ function resolveNetworkConfig(
       )
     }
 
-    // No override — use the built-in SDF defaults.
-    return builtIn
+    // No override — use the built-in SDF defaults, but apply transactionTimeout if provided.
+    return transactionTimeout !== undefined
+      ? { ...builtIn, transactionTimeout }
+      : builtIn
   }
 
   const { horizonUrl, sorobanUrl, networkPassphrase } = override
@@ -123,6 +126,7 @@ function resolveNetworkConfig(
     networkPassphrase: hasPassphrase
       ? (networkPassphrase as string).trim()
       : (builtIn as NetworkConfig).networkPassphrase,
+    transactionTimeout,
   }
 }
 
@@ -173,6 +177,25 @@ export interface StellarProviderProps {
    * />
    */
   networkConfig?: CustomNetworkConfig
+  /**
+   * Transaction time bound (timeout) in seconds. Determines how long a transaction
+   * remains valid after submission before Horizon rejects it as `tx_too_late`.
+   *
+   * When a user leaves the app during wallet signing on mobile (e.g., to biometrically
+   * unlock their wallet), the transaction may expire before returning. This setting
+   * allows longer timeouts for mobile scenarios.
+   *
+   * - **Web default**: 30 seconds
+   * - **Native default**: 180 seconds (accommodates app-switch, unlock, review)
+   * - **Override**: Pass an explicit value to always use it, regardless of platform
+   *
+   * @example
+   * // Mobile app with 5-minute timeout for wallet review:
+   * <StellarProvider transactionTimeout={300} />
+   *
+   * @default undefined (uses platform-aware defaults)
+   */
+  transactionTimeout?: number
   /**
    * Cache configuration: `staleTime` and `gcTime`, both in milliseconds.
    *
@@ -254,6 +277,7 @@ function resolveAutoConnect(
 export function StellarProvider({
   network = "testnet",
   networkConfig: networkConfigOverride,
+  transactionTimeout,
   queryConfig,
   autoConnect,
   children,
@@ -262,7 +286,7 @@ export function StellarProvider({
   // developers see the error in the console/overlay rather than silently
   // getting undefined URLs at request time.
   const resolvedNetworkConfig = useMemo(
-    () => resolveNetworkConfig(network, networkConfigOverride),
+    () => resolveNetworkConfig(network, networkConfigOverride, transactionTimeout),
     // Depend on the fields resolveNetworkConfig actually reads, not on the
     // object: callers routinely pass an inline `networkConfig={{...}}`, and
     // depending on its identity would re-resolve — and re-render every
@@ -275,6 +299,7 @@ export function StellarProvider({
       networkConfigOverride?.horizonUrl,
       networkConfigOverride?.sorobanUrl,
       networkConfigOverride?.networkPassphrase,
+      transactionTimeout,
     ]
   )
 

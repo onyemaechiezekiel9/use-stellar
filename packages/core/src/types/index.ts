@@ -21,6 +21,19 @@ export interface NetworkConfig {
   horizonUrl: string
   sorobanUrl: string
   networkPassphrase: string
+  /**
+   * Transaction time bound (timeout) in seconds.
+   * 
+   * Determines how long a transaction is valid after submission.
+   * Longer timeouts accommodate mobile app-switching delays and wallet unlock times.
+   * 
+   * - Web: defaults to 30 seconds
+   * - Native: defaults to 180 seconds (allows for biometric unlock, wallet review, app switching)
+   * - Explicit override via {@link StellarProviderProps.transactionTimeout} takes precedence
+   * 
+   * @default 30 (web), 180 (native)
+   */
+  transactionTimeout?: number
 }
 
 export interface SorobanInvokeOptions {

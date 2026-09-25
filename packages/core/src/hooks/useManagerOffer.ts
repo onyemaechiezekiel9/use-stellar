@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { Operation, Asset as SdkAsset, TransactionBuilder } from "@stellar/stellar-sdk"
+import { useState } from "react"
 import { useStellarContext } from "../context/StellarProvider"
-import { getHorizonServer } from "../utils"
+import { getHorizonServer, getTransactionTimeout } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError } from "../errors"
@@ -111,7 +112,7 @@ export function useManageOffer(): UseManageOfferReturn {
 
       const tx = new TransactionBuilder(account, { fee, networkPassphrase })
         .addOperation(op)
-        .setTimeout(30)
+        .setTimeout(getTransactionTimeout(networkConfig))
         .build()
 
       const adapter = getWalletAdapter(wallet.wallet)

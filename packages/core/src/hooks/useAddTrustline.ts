@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react"
 import { TransactionBuilder, Operation, Asset as StellarAsset } from "@stellar/stellar-sdk"
 import { useStellarContext } from "../context/StellarProvider"
-import { getHorizonServer, isBrowser, isIssuedAsset } from "../utils"
+import { getHorizonServer, isBrowser, isIssuedAsset, getTransactionTimeout } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import {
@@ -92,9 +92,10 @@ export function useAddTrustline(): UseAddTrustlineReturn {
           limit: options.limit,
         })
 
+        const timeout = getTransactionTimeout(networkConfig)
         const tx = new TransactionBuilder(sourceAcc, { fee, networkPassphrase })
           .addOperation(operation)
-          .setTimeout(30)
+          .setTimeout(timeout)
           .build()
 
         // Compute the transaction hash BEFORE submission so it is available

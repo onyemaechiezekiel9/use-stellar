@@ -98,7 +98,16 @@ describe("toStellarError — Horizon result codes", () => {
     expect(err!.code).toBe("INSUFFICIENT_BALANCE")
   })
 
-  it("maps a generic failed transaction → TRANSACTION_FAILED", () => {
+  it("maps tx_too_late → TX_TOO_LATE (expired transaction)", () => {
+    const err = toStellarError(
+      horizonError({ status: 400, resultCodes: { transaction: "tx_too_late" } })
+    )
+    expect(err).not.toBeNull()
+    expect(err!.code).toBe("TX_TOO_LATE")
+    expect(err!.message).toBe(DEFAULT_ERROR_MESSAGES.TX_TOO_LATE)
+  })
+
+  it("a generic failed transaction → TRANSACTION_FAILED", () => {
     const err = toStellarError(
       horizonError({
         status: 400,

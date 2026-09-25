@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { Operation, TransactionBuilder } from "@stellar/stellar-sdk"
+import { useState } from "react"
 import { useStellarContext } from "../context/StellarProvider"
-import { getHorizonServer, isBrowser } from "../utils"
+import { getHorizonServer, isBrowser, getTransactionTimeout } from "../utils"
 import { asFeeSource, resolveFee } from "../utils/fees"
 import { getWalletAdapter } from "../wallets"
 import { createStellarError, toStellarError, toSubmissionError } from "../errors"
@@ -70,7 +71,7 @@ export function useLiquidityPoolActions() {
 
       const tx = new TransactionBuilder(sourceAcc, { fee, networkPassphrase })
         .addOperation(operation)
-        .setTimeout(30)
+        .setTimeout(getTransactionTimeout(networkConfig))
         .build()
 
       const adapter = getWalletAdapter(wallet.wallet)

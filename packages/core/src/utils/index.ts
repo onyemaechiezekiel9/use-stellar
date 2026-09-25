@@ -130,6 +130,33 @@ export function isValidStellarAddress(address: string): boolean {
   return /^G[A-Z0-9]{55}$/.test(address)
 }
 
+/**
+ * Resolves the transaction timeout (time bound in seconds) from network config.
+ * 
+ * Uses the following precedence:
+ * 1. Explicit timeout from networkConfig.transactionTimeout (if provided)
+ * 2. Platform-aware default: 30s for web, 180s for native platforms
+ * 
+ * The longer native default accommodates app-switching, wallet unlock times,
+ * and user review delays common on mobile.
+ * 
+ * @param config - The network configuration
+ * @returns Transaction timeout in seconds
+ */
+export function getTransactionTimeout(config: NetworkConfig): number {
+  if (config.transactionTimeout !== undefined) {
+    return config.transactionTimeout
+  }
+  
+  // Platform detection: native platforms (React Native, Flutter, etc.) are detected
+  // via the absence of window or via explicit runtime metadata. For now, default to
+  // web-like behavior (30 seconds). Native apps should pass explicit transactionTimeout
+  // or use a wrapper that sets it in the config.
+  const isNativeEnv = typeof window === "undefined"
+  
+  return isNativeEnv ? 180 : 30
+}
+
 export function shortenAddress(address: string, chars = 6): string {
   if (!address) return ""
   return `${address.slice(0, chars)}...${address.slice(-chars)}`
